@@ -1,5 +1,6 @@
 @PACKAGE_INIT@
 
+include("${CMAKE_CURRENT_LIST_DIR}/SavuWarningsAsErrors.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/savu-compiler-settings-targets.cmake")
 
 check_required_components(savu-compiler-settings)

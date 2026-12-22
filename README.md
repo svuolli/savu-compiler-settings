@@ -10,7 +10,7 @@ the same file.
 include(FetchContent)
 FetchContent_Declare(savu-compiler-settings
     GIT_REPOSITORY https://github.com/<user>/savu-compiler-settings.git
-    GIT_TAG        v1.0.0
+    GIT_TAG        v1.0.1
     FIND_PACKAGE_ARGS)
 
 # See "Warnings as errors" below - this is not the line it looks like.
@@ -48,6 +48,20 @@ fetched - so every consumer would quietly lose warnings-as-errors. Setting it
 in the consumer, as in the snippet above, evaluates against the consumer,
 which is the project that should be deciding.
 
+The choice is per project, also when several in one build use these targets:
+it is a property of each target, `SAVU_WARNINGS_AS_ERRORS`, initialised from
+the variable of that name when the target is created. So a strict application
+can depend on a lenient library, whichever of them fetches this repository
+first. Two things follow:
+
+- Set the variable before creating targets, not only before
+  `FetchContent_MakeAvailable`. Targets created before this repository has
+  been fetched do not get the property at all.
+- Do set it, even to `OFF`. It is an ordinary CMake variable, so a project
+  added with `add_subdirectory` that does not set it inherits its parent's.
+
+(Up to v1.0.0 the first project to fetch this repository decided for all.)
+
 The convention that follows: strict for the project's own developers, lenient
 when it is somebody else's dependency. A library has no business failing a
 downstream build because a newer compiler grew a warning its author never
@@ -72,14 +86,15 @@ because they are the part that actually changes. One list per compiler,
 applied through `$<COMPILE_LANG_AND_ID:...>` rather than a configure-time
 `if(CMAKE_CXX_COMPILER_ID ...)` chain.
 
-Two asymmetries in there are intentional and documented at the point they
-occur: GNU omits `-Wnull-dereference` (long-standing false-positive bug,
-Clang's is fine), and MSVC's `/WX` has never been exercised for want of a
-Windows machine.
+One asymmetry in there is intentional and documented at the point it occurs:
+GNU omits `-Wnull-dereference` (long-standing false-positive bug, Clang's is
+fine).
 
 `test/` builds a trivial program against both targets. It is there because
 the failure this kind of repository actually has is "the exported targets are
 broken", which reading the CMake will not reveal - only linking them does.
+`ctest` further checks that strictness stays with the project that asked for
+it, and that an installed copy can be found and linked.
 
 ## Versioning
 

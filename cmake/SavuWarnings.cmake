@@ -59,8 +59,7 @@ set(SAVU_WARNINGS_MSVC
 )
 
 # Promoting warnings to errors is a separate flag per compiler, kept next to
-# the sets it applies to. MSVC's /WX is listed for completeness but has never
-# been exercised - there is no Windows machine to try it on.
+# the sets it applies to.
 set(SAVU_WARNINGS_AS_ERRORS_GNU -Werror)
 set(SAVU_WARNINGS_AS_ERRORS_CLANG -Werror)
 set(SAVU_WARNINGS_AS_ERRORS_MSVC /WX)
